@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Tạo tài khoản</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <h1>Xác thực không mật khẩu</h1>
+
+    <fieldset>
+      <legend>Tạo tài khoản</legend>
+      <div class="row">
+        <label for="name">Tên tài khoản:</label>
+        <input id="name">
+      </div>
+      <div class="hint">Ít nhất 3 ký tự. Passkey được tạo bằng vân tay, khuôn mặt hoặc mã PIN.</div>
+      <div id="msg" class="msg"></div>
+      <div class="foot"><button id="go">Đăng ký</button></div>
+    </fieldset>
+
+    <p class="links"><a href="/static/index.html">Quay lại đăng nhập</a></p>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    document.getElementById("go").onclick = async () => {
+      const msg = document.getElementById("msg");
+      try {
+        await register(document.getElementById("name").value.trim());
+        location.href = "/static/account.html";
+      } catch (e) {
+        show(msg, e.message === "Request failed"
+          ? "Không tạo được tài khoản. Tên có thể đã tồn tại hoặc quá ngắn."
+          : explainError(e), "error");
+      }
+    };
+  </script>
+</body>
+</html>

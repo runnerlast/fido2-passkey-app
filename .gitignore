@@ -1,0 +1,8 @@
+.venv/
+certs/
+*.pem
+mkcert.exe
+app/__pycache__/
+__pycache__/
+.pytest_cache/
+.env

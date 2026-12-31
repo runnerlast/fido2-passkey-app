@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Quản lý passkey</title>
+</head>
+<body>
+  <h1>Passkey của tôi</h1>
+  <pre id="list"></pre>
+  <input id="name" placeholder="Tên passkey mới">
+  <button id="add">Thêm passkey</button>
+  <pre id="out"></pre>
+  <script src="/static/app.js"></script>
+  <script>
+    async function refresh() {
+      const r = await fetch("/passkeys");
+      document.getElementById("list").textContent =
+        r.ok ? JSON.stringify(await r.json(), null, 2) : "Chưa đăng nhập";
+    }
+    document.getElementById("add").onclick = async () => {
+      const out = document.getElementById("out");
+      try {
+        out.textContent = JSON.stringify(
+          await addPasskey(document.getElementById("name").value), null, 2);
+        refresh();
+      } catch (e) {
+        out.textContent = "Lỗi: " + e.message;
+      }
+    };
+    refresh();
+  </script>
+</body>
+</html>

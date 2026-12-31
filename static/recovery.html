@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Khôi phục tài khoản</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <h1>Xác thực không mật khẩu</h1>
+
+    <fieldset id="step1">
+      <legend>Khôi phục tài khoản</legend>
+      <div class="row">
+        <label for="name">Tên tài khoản:</label>
+        <input id="name">
+      </div>
+      <div class="row">
+        <label for="code">Mã khôi phục:</label>
+        <input id="code" placeholder="XXXX-XXXX-XXXX-XXXX">
+      </div>
+      <div class="hint">Mỗi mã chỉ dùng được một lần. Các passkey cũ sẽ bị thu hồi.</div>
+      <div id="msg1" class="msg"></div>
+      <div class="foot"><button id="go1">Tiếp tục</button></div>
+    </fieldset>
+
+    <fieldset id="step2" style="display:none">
+      <legend>Đăng ký passkey mới</legend>
+      <div class="row">
+        <label for="pkname">Tên passkey:</label>
+        <input id="pkname" value="Passkey mới">
+      </div>
+      <div class="hint">Mã đã được chấp nhận. Hãy tạo passkey mới để hoàn tất khôi phục.</div>
+      <div id="msg2" class="msg"></div>
+      <div class="foot"><button id="go2">Tạo passkey</button></div>
+    </fieldset>
+
+    <p class="links"><a href="/static/index.html">Quay lại đăng nhập</a></p>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    document.getElementById("go1").onclick = async () => {
+      const msg = document.getElementById("msg1");
+      try {
+        await postJson("/recovery/verify", {
+          username: document.getElementById("name").value.trim(),
+          code: document.getElementById("code").value.trim(),
+        });
+        document.getElementById("step1").style.display = "none";
+        document.getElementById("step2").style.display = "block";
+      } catch (e) {
+        show(msg, "Khôi phục không thành công. Kiểm tra tên tài khoản và mã, hoặc thử lại sau ít phút.", "error");
+      }
+    };
+
+    document.getElementById("go2").onclick = async () => {
+      const msg = document.getElementById("msg2");
+      const name = document.getElementById("pkname").value.trim();
+      if (!name) return show(msg, "Hãy nhập tên cho passkey.", "error");
+      try {
+        await addPasskey(name);
+        location.href = "/static/account.html";
+      } catch (e) {
+        show(msg, e.message === "Request failed" ? "Không tạo được passkey. Hãy thử lại." : explainError(e), "error");
+      }
+    };
+  </script>
+</body>
+</html>

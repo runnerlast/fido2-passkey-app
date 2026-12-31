@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Đăng nhập</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <h1>Xác thực không mật khẩu</h1>
+
+    <fieldset>
+      <legend>Đăng nhập</legend>
+      <div class="row">
+        <label for="name">Tên tài khoản:</label>
+        <input id="name" autocomplete="username webauthn">
+      </div>
+      <div class="hint">Để trống để chọn passkey có sẵn trên thiết bị.</div>
+      <div id="msg" class="msg"></div>
+      <div class="foot"><button id="go">Đăng nhập</button></div>
+    </fieldset>
+
+    <p class="links">
+      <a href="/static/register.html">Tạo tài khoản</a>
+      <a href="/static/recovery.html">Khôi phục tài khoản</a>
+    </p>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    document.getElementById("go").onclick = async () => {
+      const msg = document.getElementById("msg");
+      try {
+        await login(document.getElementById("name").value.trim());
+        location.href = "/static/account.html";
+      } catch (e) {
+        console.error(e.name + ": " + e.message);
+        show(msg, e.message === "Request failed"
+          ? "Đăng nhập không thành công. Kiểm tra tên tài khoản hoặc dùng passkey đã đăng ký."
+          : explainError(e), "error");
+      }
+    };
+  </script>
+</body>
+</html>

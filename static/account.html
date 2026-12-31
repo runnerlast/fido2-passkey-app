@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Tài khoản</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="wrap" style="width:600px">
+    <div class="top">
+      <strong>Tài khoản: <span id="user"></span></strong>
+      <button id="logout">Đăng xuất</button>
+    </div>
+
+    <fieldset>
+      <legend>Passkey</legend>
+      <div class="body">
+        <table>
+          <thead><tr><th>Tên</th><th>Loại</th><th>Tạo lúc</th><th>Dùng gần nhất</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <label for="newname">Tên passkey mới:</label>
+        <input id="newname">
+      </div>
+      <div id="pk-msg" class="msg"></div>
+      <div class="foot"><button id="add">Thêm passkey</button></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Mã khôi phục</legend>
+      <div class="body">Dùng khi mất toàn bộ passkey. Mỗi mã dùng được một lần. Tạo bộ mới sẽ vô hiệu hóa bộ cũ.</div>
+      <div id="codes" class="codes" style="display:none"></div>
+      <div id="rc-msg" class="msg"></div>
+      <div class="foot"><button id="gen">Tạo mã khôi phục</button></div>
+    </fieldset>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const fmt = (v) => (v ? new Date(v).toLocaleString("vi-VN") : "Chưa dùng");
+
+    async function api(method, url, body) {
+      const r = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (r.status === 401 || r.status === 403) location.href = "/static/index.html";
+      return r;
+    }
+
+    async function load() {
+      const me = await api("GET", "/me");
+      if (!me.ok) return;
+      document.getElementById("user").textContent = (await me.json()).username;
+
+      const r = await api("GET", "/passkeys");
+      const rows = document.getElementById("rows");
+      rows.replaceChildren();
+      for (const p of await r.json()) {
+        const tr = document.createElement("tr");
+        for (const text of [p.name, p.type, fmt(p.created_at), fmt(p.last_used_at)]) {
+          const td = document.createElement("td");
+          td.textContent = text;
+          tr.appendChild(td);
+        }
+        const act = document.createElement("td");
+        const ren = document.createElement("button");
+        ren.textContent = "Đổi tên";
+        ren.onclick = () => rename(p);
+        const rev = document.createElement("button");
+        rev.textContent = "Thu hồi";
+        rev.onclick = () => revoke(p);
+        act.append(ren, rev);
+        tr.appendChild(act);
+        rows.appendChild(tr);
+      }
+    }
+
+    const pkMsg = document.getElementById("pk-msg");
+
+    async function rename(p) {
+      const name = prompt("Tên mới:", p.name);
+      if (!name) return;
+      const r = await api("PATCH", "/passkeys/" + p.id, { name });
+      if (r.ok) { show(pkMsg, "Đã đổi tên.", "ok"); load(); }
+      else show(pkMsg, "Không đổi được tên.", "error");
+    }
+
+    async function revoke(p) {
+      if (!confirm("Thu hồi passkey \"" + p.name + "\"?")) return;
+      const r = await api("DELETE", "/passkeys/" + p.id);
+      if (r.ok) { show(pkMsg, "Đã thu hồi passkey.", "ok"); load(); }
+      else if (r.status === 409)
+        show(pkMsg, "Không thể thu hồi passkey cuối cùng khi chưa có mã khôi phục. Hãy thêm passkey khác hoặc tạo mã khôi phục trước.", "error");
+      else show(pkMsg, "Không thu hồi được passkey.", "error");
+    }
+
+    document.getElementById("add").onclick = async () => {
+      const name = document.getElementById("newname").value.trim();
+      if (!name) return show(pkMsg, "Hãy nhập tên cho passkey mới.", "error");
+      try {
+        await addPasskey(name);
+        document.getElementById("newname").value = "";
+        show(pkMsg, "Đã thêm passkey.", "ok");
+        load();
+      } catch (e) {
+        show(pkMsg, e.message === "Request failed" ? "Không thêm được passkey." : explainError(e), "error");
+      }
+    };
+
+    document.getElementById("gen").onclick = async () => {
+      const msg = document.getElementById("rc-msg");
+      const r = await api("POST", "/recovery/codes");
+      if (!r.ok) return show(msg, "Không tạo được mã khôi phục.", "error");
+      const box = document.getElementById("codes");
+      box.textContent = (await r.json()).codes.join("\n");
+      box.style.display = "block";
+      show(msg, "Các mã này chỉ hiển thị một lần. Hãy lưu ở nơi ngoài thiết bị này.", "ok");
+    };
+
+    document.getElementById("logout").onclick = async () => {
+      await api("POST", "/logout");
+      location.href = "/static/index.html";
+    };
+
+    load();
+  </script>
+</body>
+</html>
