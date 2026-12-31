@@ -176,6 +176,10 @@ uvicorn phish.phish_server:app --port 8001 --ssl-certfile certs\phish.pem --ssl-
 - Registration reveals whether a username is already taken.
 - This is an academic project and is not production-ready.
 
+## Report
+
+[Full report (Vietnamese)](docs/report.pdf)
+
 ## Repository Structure
 
 ```
@@ -190,9 +194,9 @@ fido2-passkey-app/
 │   ├── challenges.py
 │   ├── sessions.py
 │   └── audit.py
+├── docs/
 ├── phish/
 ├── static/
 ├── tests/
-├── report.pdf
 └── README.md
 ```
