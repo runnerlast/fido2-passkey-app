@@ -51,21 +51,6 @@ flowchart LR
     S <--> D[(PostgreSQL)]
 ```
 
-#### Login flow
-
-```mermaid
-sequenceDiagram
-    participant A as Authenticator
-    participant B as Browser
-    participant S as Server
-    B->>S: POST /login/options
-    S-->>B: Challenge and RP ID
-    B->>A: navigator.credentials.get()
-    A-->>B: Signed assertion
-    B->>S: POST /login/verify
-    S-->>B: Session cookie
-```
-
 ### API Endpoints
 
 | Group | Endpoints |
@@ -76,7 +61,7 @@ sequenceDiagram
 | Passkeys | `GET /passkeys`, `POST /passkeys/options`, `POST /passkeys/verify`, `PATCH /passkeys/{id}`, `DELETE /passkeys/{id}` |
 | Recovery | `POST /recovery/codes`, `POST /recovery/verify` |
 
-## Implementation Roadmap
+## Key Features
 
 1. **Registration:** Passkey creation with required user verification and discoverable credentials.
 2. **Login:** Challenge-based assertion verification, including origin, RP ID, ownership, and signature counter checks.
